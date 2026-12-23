@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ResolveDesk — Support Resolution + Escalation (Kipps.AI Season 2 demo)</title>
+<style>
+:root{--ink:#0c2422;--teal:#0e5a52;--mint:#e7f4f0;--amber:#e8a33d;--red:#c0392b;
+--bg:#f4f1ea;--card:#fff;--mut:#5c6b68;--line:#ddd6c8}
+*{box-sizing:border-box}body{margin:0;font-family:Georgia,'Times New Roman',serif;background:var(--bg);color:var(--ink)}
+header{background:var(--ink);color:#f4f1ea;padding:18px 26px;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:end}
+header h1{margin:0;font-size:30px;letter-spacing:.5px}header h1 span{color:var(--amber)}
+header p{margin:4px 0 0;color:#bcd6cf;font-family:system-ui,sans-serif;font-size:13px;max-width:640px}
+.badge{font-family:system-ui,sans-serif;font-size:12px;background:#143b37;border:1px solid #2a5a53;border-radius:8px;padding:8px 12px;max-width:380px}
+.badge b{color:var(--amber)}
+.stats{display:flex;gap:12px;padding:16px 26px 0;flex-wrap:wrap;font-family:system-ui,sans-serif}
+.stat{background:var(--card);border:1px solid var(--line);border-top:4px solid var(--teal);border-radius:10px;padding:10px 18px;min-width:140px}
+.stat b{font-size:26px;display:block}.stat span{font-size:12px;color:var(--mut);text-transform:uppercase;letter-spacing:.6px}
+main{display:grid;grid-template-columns:320px 1fr 340px;gap:16px;padding:16px 26px 30px;align-items:start}
+@media(max-width:1100px){main{grid-template-columns:1fr}}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
+.panel h2{margin:0 0 12px;font-size:18px;border-bottom:2px solid var(--mint);padding-bottom:8px}
+.ticket{border:1px solid var(--line);border-left:5px solid var(--teal);border-radius:8px;padding:10px 12px;margin-bottom:10px;cursor:pointer;font-family:system-ui,sans-serif}
+.ticket:hover{background:var(--mint)}.ticket.sel{outline:2px solid var(--amber)}
+.ticket .top{display:flex;justify-content:space-between;font-size:12px;color:var(--mut)}
+.ticket .subj{font-weight:700;margin:4px 0;font-size:14px}
+.pill{display:inline-block;font-size:11px;padding:2px 8px;border-radius:20px;background:var(--mint);color:var(--teal);margin-right:4px;font-weight:600}
+.pill.p1{background:#fdecea;color:var(--red)}.pill.esc{background:#fdf0dc;color:#8a5a12}
+.pill.res{background:#e6f4ea;color:#1e7a3c}.pill.wa{background:#e3f6e9;color:#128c4a}
+.msg{font-family:system-ui,sans-serif;font-size:14px;border-radius:10px;padding:10px 14px;margin:8px 0;max-width:88%}
+.msg.customer{background:#f0ece2}.msg.automation{background:var(--mint);margin-left:auto}
+.msg.agent{background:#fdf0dc;margin-left:auto}.msg small{display:block;color:var(--mut);font-size:11px;margin-bottom:3px}
+.step{font-family:system-ui,sans-serif;font-size:13px;border-left:3px solid var(--amber);padding:6px 0 6px 12px;margin:8px 0}
+.step b{color:var(--teal)}.step p{margin:2px 0;color:#33413e}
+label{font-family:system-ui,sans-serif;font-size:12px;font-weight:700;display:block;margin:10px 0 4px}
+input,textarea,select{width:100%;padding:9px;border:1px solid var(--line);border-radius:8px;font-family:system-ui,sans-serif;font-size:14px}
+button{background:var(--teal);color:#fff;border:0;border-radius:8px;padding:10px 16px;font-family:system-ui,sans-serif;font-weight:700;cursor:pointer;margin-top:12px}
+button.alt{background:#fff;color:var(--teal);border:2px solid var(--teal)}
+button.warn{background:var(--amber);color:var(--ink)}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.phone{background:#0b141a;border-radius:22px;padding:14px;color:#e9edef;font-family:system-ui,sans-serif}
+.phone .bar{font-size:13px;border-bottom:1px solid #2a3942;padding-bottom:8px;margin-bottom:10px}
+.phone .bar b{color:#25d366}.bubble{background:#005c4b;border-radius:10px;padding:9px 12px;font-size:13px;margin:8px 0 8px auto;max-width:90%}
+.bubble.in{background:#202c33;margin-left:0}
+.warnbox{background:#fdf0dc;border:1px dashed var(--amber);border-radius:8px;padding:10px 12px;font-family:system-ui,sans-serif;font-size:12.5px;margin-top:12px}
+.mut{color:var(--mut);font-family:system-ui,sans-serif;font-size:13px}
+</style></head><body>
+<header>
+  <div><h1>Resolve<span>Desk</span></h1>
+  <p>Support resolution + escalation across two channels — CMS dashboard and WhatsApp.
+     Every ticket runs 4 automated steps: triage → auto-reply → KB resolution attempt → escalation check.</p></div>
+  <div class="badge"><b>Honest status:</b> CMS is real (local). WhatsApp is a <b>mock</b> —
+  real sending is blocked by Meta error <b>131037</b> (display-name approval pending).
+  Nothing here is sent to Meta.</div>
+</header>
+
+<section class="stats" id="stats"></section>
+
+<main>
+  <section class="panel"><h2>Inbox — both channels</h2><div id="inbox"></div></section>
+
+  <section class="panel"><h2 id="detailTitle">Ticket detail</h2>
+    <div id="detail" class="mut">Select a ticket from the inbox.</div>
+    <div class="row">
+      <button class="alt" onclick="act('resolve')">✓ Resolve (human)</button>
+      <button class="warn" onclick="act('escalate')">↑ Escalate to human</button>
+    </div>
+    <label>Agent reply</label>
+    <textarea id="replyText" rows="2" placeholder="Reply as a human agent…"></textarea>
+    <button onclick="act('reply')">Send reply</button>
+    <p class="mut" id="replyNote"></p>
+  </section>
+
+  <div>
+    <section class="panel"><h2>New CMS ticket</h2>
+      <label>Name</label><input id="cName" value="Demo Customer">
+      <label>Email</label><input id="cContact" value="demo@example.com">
+      <label>Subject</label><input id="cSubject" placeholder="e.g. Refund not received">
+      <label>Message</label><textarea id="cMsg" rows="3"
+        placeholder="e.g. I want a refund, money back please — still waiting since yesterday"></textarea>
+      <button onclick="createCms()">Submit via CMS → run automation</button>
+    </section>
+
+    <section class="panel" style="margin-top:16px"><h2>WhatsApp channel (mock phone)</h2>
+      <div class="phone">
+        <div class="bar"><b>WhatsApp</b> · customer phone — simulated</div>
+        <div id="phoneLog"><div class="bubble in">Type below as the customer. The automation reply appears here and in the inbox.</div></div>
+      </div>
+      <label>Customer name</label><input id="wName" value="WhatsApp Customer">
+      <label>Customer message</label><textarea id="wMsg" rows="2"
+        placeholder="e.g. Talk to a human, my order is missing"></textarea>
+      <button onclick="sendWhatsApp()">Send as WhatsApp customer (mock)</button>
+      <div class="warnbox"><b>Mock, honestly:</b> this posts to a local
+      <code>/api/whatsapp/inbound</code> endpoint that accepts the Meta Cloud API
+      webhook shape. No Meta/Kipps API is called — display-name approval
+      (error 131037) and account keys are still pending.</div>
+    </section>
+  </div>
+</main>
+
+<script>
+let selected=null, tickets=[];
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+async function load(){
+  tickets=(await (await fetch('/api/tickets')).json()).tickets;
+  const st=await (await fetch('/api/stats')).json();
+  document.getElementById('stats').innerHTML=[
+    [st.total,'tickets (both channels)'],
+    [Math.round(st.automation_rate*100)+'%','auto-handled / resolved'],
+    [st.escalated,'escalated to human'],
+    [(st.by_channel.whatsapp||0)+' WA · '+(st.by_channel.cms||0)+' CMS','channel split'],
+  ].map(([v,l])=>`<div class="stat"><b>${v}</b><span>${l}</span></div>`).join('');
+  document.getElementById('inbox').innerHTML=tickets.map(t=>`
+    <div class="ticket ${t.id===selected?'sel':''}" onclick="select('${t.id}')">
+      <div class="top"><span>${t.id}</span><span>${esc(t.created_at.slice(0,16).replace('T',' '))} UTC</span></div>
+      <div class="subj">${esc(t.subject||t.message.slice(0,60))}</div>
+      <span class="pill ${t.channel==='whatsapp'?'wa':''}">${t.channel==='whatsapp'?'WhatsApp (mock)':'CMS'}</span>
+      <span class="pill ${t.priority==='P1'?'p1':''}">${t.priority}</span>
+      <span class="pill">${esc(t.category)}</span>
+      <span class="pill ${t.status==='escalated'?'esc':t.status==='resolved'?'res':''}">${esc(t.status.replace('_',' '))}</span>
+    </div>`).join('');
+  if(selected) renderDetail();
+}
+function select(id){selected=id;load();}
+function renderDetail(){
+  const t=tickets.find(x=>x.id===selected); if(!t)return;
+  document.getElementById('detailTitle').textContent=`${t.id} — ${t.name} (${t.channel==='whatsapp'?'WhatsApp mock':'CMS'})`;
+  document.getElementById('detail').innerHTML=
+    `<p class="mut">Category <b>${esc(t.category)}</b> · Priority <b>${t.priority}</b> ·
+     Sentiment <b>${esc(t.sentiment)}</b> · Triage confidence <b>${t.confidence}</b> ·
+     SLA first response <b>${t.sla_minutes} min</b> · Assignee <b>${esc(t.assignee)}</b></p>`+
+    t.messages.map(m=>`<div class="msg ${m.from}"><small>${m.from} · ${m.channel}${m.channel==='whatsapp'&&m.from!=='customer'?' (mock — not delivered)':''}</small>${esc(m.text)}</div>`).join('')+
+    `<h3>Automation log — ${t.steps.length} steps</h3>`+
+    t.steps.map(s=>`<div class="step"><b>Step ${s.step}: ${esc(s.name)}</b><p>${esc(s.detail)}</p></div>`).join('');
+  document.getElementById('replyNote').textContent =
+    t.channel==='whatsapp' ? 'WhatsApp reply will be queued locally only (Meta 131037).' : '';
+}
+async function createCms(){
+  const r=await fetch('/api/tickets',{method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({name:cName.value,contact:cContact.value,subject:cSubject.value,message:cMsg.value})});
+  const t=await r.json(); if(t.id){selected=t.id;cMsg.value='';} load();
+}
+async function sendWhatsApp(){
+  const msg=wMsg.value.trim(); if(!msg)return;
+  phoneLog.innerHTML+=`<div class="bubble in">${esc(msg)}</div>`;
+  const r=await fetch('/api/whatsapp/inbound',{method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({name:wName.value,contact:'+91-98XXXXXX99',message:msg})});
+  const d=await r.json();
+  if(d.ticket){selected=d.ticket.id;
+    const auto=d.ticket.messages.filter(m=>m.from==='automation');
+    phoneLog.innerHTML+=auto.map(m=>`<div class="bubble">${esc(m.text)}</div>`).join('')+
+      `<div class="bubble">Status: ${esc(d.ticket.status.replace('_',' '))} · ${esc(d.delivery)}</div>`;
+    wMsg.value='';}
+  load();
+}
+async function act(action){
+  if(!selected)return alert('Select a ticket first');
+  await fetch(`/api/tickets/${selected}/action`,{method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({action,text:replyText.value})});
+  replyText.value=''; load();
+}
+load();
+</script></body></html>
